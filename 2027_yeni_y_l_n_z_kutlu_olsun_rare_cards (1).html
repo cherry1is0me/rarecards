@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 Yeni Yılınız Kutlu Olsun — Rare Cards</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #1b274b 0%, #0b1021 60%, #070a14 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 50%, #fef08a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-qr-card, #printable-qr-card * { visibility: visible; }
+      #printable-qr-card {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-amber-400 selection:text-slate-950">
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-semibold text-slate-950 shadow-xl transition-all">
+    <i data-lucide="sparkles" class="h-4 w-4"></i>
+    <span id="toast-msg">İşlem tamamlandı!</span>
+  </div>
+
+  <!-- Navigation -->
+  <header class="relative z-10 border-b border-white/10 bg-slate-950/40 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/40">
+          <i data-lucide="sparkles" class="h-5 w-5"></i>
+        </span>
+        <div>
+          <span class="font-serif-display text-lg font-bold tracking-tight text-white">2027</span>
+          <span class="ml-1.5 text-xs font-medium uppercase tracking-widest text-amber-300">Rare Cards</span>
+        </div>
+      </div>
+      <nav class="flex items-center gap-4 text-sm font-medium text-slate-300">
+        <a href="#geri-sayim" class="transition hover:text-amber-300">Geri Sayım</a>
+        <a href="#dilekler" class="transition hover:text-amber-300">Dilekler</a>
+        <a href="#qr-bolumu" class="rounded-lg bg-amber-400/15 px-3 py-1.5 text-amber-300 ring-1 ring-amber-400/30 transition hover:bg-amber-400/25">QR Kart</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10 mx-auto max-w-5xl space-y-14 px-4 py-10 sm:px-6 sm:py-14">
+    <!-- Hero Section -->
+    <section class="text-center">
+      <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-amber-300">
+        <i data-lucide="party-popper" class="h-3.5 w-3.5"></i>
+        <span>Hoş Geldin 2027</span>
+      </div>
+      <h1 class="font-serif-display text-4xl font-bold tracking-tight sm:text-6xl">
+        <span class="gold-gradient">Yeni Yılınız Kutlu Olsun!</span>
+      </h1>
+      <p class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+        2027 yılının size ve sevdiklerinize sağlık, neşe, ilham ve unutulmaz anılar getirmesini dileriz.
+      </p>
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <button id="celebrate-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300 active:scale-95">
+          <i data-lucide="sparkles" class="h-4 w-4"></i>
+          <span>Havai Fişek Patlat & Kutla</span>
+        </button>
+        <a href="#qr-bolumu" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
+          <i data-lucide="qr-code" class="h-4 w-4 text-amber-300"></i>
+          <span>Görüş QR Kodunu Gör</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Countdown Section -->
+    <section id="geri-sayim" class="glass-card rounded-3xl p-6 sm:p-8">
+      <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+        <div>
+          <h2 class="font-serif-display text-2xl font-bold text-white">2027'ye Kalan Süre</h2>
+          <p id="countdown-subtitle" class="mt-1 text-sm text-slate-300">1 Ocak 2027 gece yarısına geri sayım</p>
+        </div>
+        <button id="toggle-celebration-mode" type="button" class="inline-flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/20">
+          <i data-lucide="wand-2" class="h-3.5 w-3.5"></i>
+          <span id="mode-btn-text">Kutlama Modunu Önizle</span>
+        </button>
+      </div>
+
+      <div id="countdown-grid" class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div class="rounded-2xl bg-slate-900/70 p-4 text-center ring-1 ring-white/10">
+          <div id="cd-days" class="text-3xl font-extrabold text-amber-300 sm:text-4xl">00</div>
+          <div class="mt-1 text-xs font-medium uppercase tracking-wider text-slate-400">Gün</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/70 p-4 text-center ring-1 ring-white/10">
+          <div id="cd-hours" class="text-3xl font-extrabold text-amber-300 sm:text-4xl">00</div>
+          <div class="mt-1 text-xs font-medium uppercase tracking-wider text-slate-400">Saat</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/70 p-4 text-center ring-1 ring-white/10">
+          <div id="cd-minutes" class="text-3xl font-extrabold text-amber-300 sm:text-4xl">00</div>
+          <div class="mt-1 text-xs font-medium uppercase tracking-wider text-slate-400">Dakika</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/70 p-4 text-center ring-1 ring-white/10">
+          <div id="cd-seconds" class="text-3xl font-extrabold text-amber-300 sm:text-4xl">00</div>
+          <div class="mt-1 text-xs font-medium uppercase tracking-wider text-slate-400">Saniye</div>
+        </div>
+      </div>
+
+      <div id="celebration-banner" class="mt-6 hidden rounded-2xl border border-amber-400/40 bg-amber-400/15 p-6 text-center">
+        <p class="font-serif-display text-2xl font-bold text-amber-200 sm:text-3xl">Mutlu Yıllar 2027!</p>
+        <p class="mt-2 text-sm text-amber-100/90">Yeni yılın tüm güzellikleri sizinle olsun.</p>
+      </div>
+    </section>
+
+    <!-- Interactive Wishes Wall -->
+    <section id="dilekler" class="space-y-6">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h2 class="font-serif-display text-2xl font-bold text-white sm:text-3xl">2027 Dilek Duvarı</h2>
+          <p class="mt-1 text-sm text-slate-300">Yeni yıl için güzel bir dilek bırakın veya kartları inceleyin.</p>
+        </div>
+      </div>
+
+      <form id="wish-form" class="glass-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row">
+        <input id="wish-name" type="text" maxlength="32" placeholder="Adınız (isteğe bağlı)" class="rounded-xl border border-white/15 bg-slate-900/70 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none sm:w-48">
+        <input id="wish-text" type="text" maxlength="160" required placeholder="2027 yılı için dileğiniz..." class="flex-1 rounded-xl border border-white/15 bg-slate-900/70 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none">
+        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-300">
+          <i data-lucide="send" class="h-4 w-4"></i>
+          <span>Dilek Ekle</span>
+        </button>
+      </form>
+
+      <div id="wishes-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- QR Code & Rare Cards Feedback Section -->
+    <section id="qr-bolumu" class="glass-card rounded-3xl p-6 sm:p-8">
+      <div class="grid items-center gap-8 lg:grid-cols-2">
+        <!-- Left: Printable Card Preview -->
+        <div class="flex justify-center">
+          <div id="printable-qr-card" class="w-full max-w-sm rounded-2xl border-2 border-[#e2d5b5] bg-[#fcfaf5] p-7 text-center text-slate-900 shadow-2xl">
+            <div class="mb-3 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-[#b45309]">
+              <span class="h-px w-8 bg-[#b45309]/60"></span>
+              <span>2027</span>
+              <span class="h-px w-8 bg-[#b45309]/60"></span>
+            </div>
+            <h3 class="font-serif-display text-3xl font-bold text-[#14213d]">Sevdiniz mi?</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-700">
+              Aşağıdaki QR kodu okutarak görüşlerinizi bize iletebilirsiniz.
+            </p>
+            <div class="mx-auto my-5 inline-flex flex-col items-center rounded-2xl border-2 border-[#14213d] bg-white p-4 shadow-sm">
+              <div id="qr-container" class="flex h-44 w-44 items-center justify-center"></div>
+              <span class="mt-2 text-[11px] font-semibold tracking-wide text-slate-500">Kameranızı okutun</span>
+            </div>
+            <div class="font-serif-display text-lg font-bold italic text-[#b45309]">— Rare Cards</div>
+          </div>
+        </div>
+
+        <!-- Right: Controls & Feedback Test -->
+        <div class="space-y-5">
+          <div>
+            <h2 class="font-serif-display text-2xl font-bold text-white sm:text-3xl">Rare Cards QR Görüş Kartı</h2>
+            <p class="mt-2 text-sm leading-relaxed text-slate-300">
+              QR kodun yönlendireceği bağlantıyı aşağıdan güncelleyebilir, kartı PNG olarak indirebilir veya doğrudan yazdırabilirsiniz.
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <label for="qr-url-input" class="block text-xs font-semibold uppercase tracking-wider text-amber-300">QR Kod Bağlantısı</label>
+            <div class="flex gap-2">
+              <input id="qr-url-input" type="url" value="" placeholder="Site adresi otomatik alınır" class="flex-1 rounded-xl border border-white/15 bg-slate-900/70 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+              <button id="update-qr-btn" type="button" class="rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20">
+                Güncelle
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button id="download-png-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-300">
+              <i data-lucide="download" class="h-4 w-4"></i>
+              <span>Kartı PNG İndir</span>
+            </button>
+            <button id="print-card-btn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
+              <i data-lucide="printer" class="h-4 w-4"></i>
+              <span>Yazdır</span>
+            </button>
+          </div>
+
+          <!-- Quick Feedback Box -->
+          <div id="gorusler-alani" class="rounded-2xl border border-white/10 bg-slate-900/60 p-4">
+            <h3 class="text-sm font-bold text-white">Hızlı Görüş Bırak</h3>
+            <form id="feedback-form" class="mt-3 space-y-3">
+              <div class="flex items-center gap-1.5" id="rating-stars">
+                <button type="button" data-star="1" class="star-btn text-amber-400 transition hover:scale-110"><i data-lucide="star" class="h-5 w-5 fill-amber-400"></i></button>
+                <button type="button" data-star="2" class="star-btn text-amber-400 transition hover:scale-110"><i data-lucide="star" class="h-5 w-5 fill-amber-400"></i></button>
+                <button type="button" data-star="3" class="star-btn text-amber-400 transition hover:scale-110"><i data-lucide="star" class="h-5 w-5 fill-amber-400"></i></button>
+                <button type="button" data-star="4" class="star-btn text-amber-400 transition hover:scale-110"><i data-lucide="star" class="h-5 w-5 fill-amber-400"></i></button>
+                <button type="button" data-star="5" class="star-btn text-amber-400 transition hover:scale-110"><i data-lucide="star" class="h-5 w-5 fill-amber-400"></i></button>
+                <span id="rating-label" class="ml-2 text-xs text-slate-300">5 / 5</span>
+              </div>
+              <div class="flex gap-2">
+                <input id="feedback-text" type="text" required placeholder="Görüşünüzü yazın..." class="flex-1 rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2 text-sm text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none">
+                <button type="submit" class="rounded-xl bg-amber-400/20 px-4 py-2 text-sm font-semibold text-amber-300 ring-1 ring-amber-400/40 transition hover:bg-amber-400/30">
+                  Gönder
+                </button>
+              </div>
+            </form>
+            <div id="feedback-list" class="mt-3 space-y-2 text-xs text-slate-300"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-white/10 py-6 text-center text-xs text-slate-400">
+    2027 Yeni Yıl Kutlama Sayfası • Rare Cards
+  </footer>
+
+  <script>
+    // Safe toast helper
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    // Fireworks Canvas Animation
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnFirework(x, y) {
+      const colors = ['#fde047', '#f59e0b', '#38bdf8', '#f472b6', '#a78bfa', '#ffffff'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.2;
+        const speed = 1.5 + Math.random() * 4.2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color,
+          radius: 1.5 + Math.random() * 2
+        });
+      }
+    }
+
+    function animateFireworks() {
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      particles = particles.filter(p => p.alpha > 0.03);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.alpha *= 0.96;
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.fillStyle = p.color;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        fwCtx.fill();
+      }
+      fwCtx.globalAlpha = 1;
+      requestAnimationFrame(animateFireworks);
+    }
+    animateFireworks();
+
+    function launchCelebration() {
+      spawnFirework(fwCanvas.width * 0.3, fwCanvas.height * 0.3);
+      spawnFirework(fwCanvas.width * 0.7, fwCanvas.height * 0.25);
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+      }
+    }
+
+    document.getElementById('celebrate-btn').addEventListener('click', () => {
+      launchCelebration();
+      showToast('2027 kutlaması başladı!');
+    });
+
+    // Countdown Logic
+    let previewCelebration = false;
+    const targetDate = new Date('2027-01-01T00:00:00').getTime();
+
+    function updateCountdown() {
+      const cdGrid = document.getElementById('countdown-grid');
+      const banner = document.getElementById('celebration-banner');
+      const now = Date.now();
+      const diff = targetDate - now;
+
+      if (previewCelebration || diff <= 0) {
+        cdGrid.classList.add('hidden');
+        banner.classList.remove('hidden');
+        return;
+      }
+      cdGrid.classList.remove('hidden');
+      banner.classList.add('hidden');
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    document.getElementById('toggle-celebration-mode').addEventListener('click', () => {
+      previewCelebration = !previewCelebration;
+      document.getElementById('mode-btn-text').textContent = previewCelebration
+        ? 'Geri Sayıma Dön'
+        : 'Kutlama Modunu Önizle';
+      updateCountdown();
+      if (previewCelebration) launchCelebration();
+    });
+
+    // Wishes Wall
+    const initialWishes = [
+      { id: 1, name: 'Rare Cards Ekibi', text: '2027 boyunca her kartta yeni bir mutluluk ve heyecan sizinle olsun!' },
+      { id: 2, name: 'Elif Y.', text: 'Sağlık, huzur ve bolca güzel sürprizle dolu bir 2027 diliyorum.' },
+      { id: 3, name: 'Mert K.', text: 'Yeni yılda tüm hedeflerimizin gerçekleşmesi dileğiyle!' }
+    ];
+    let wishes = [...initialWishes];
+
+    function renderWishes() {
+      const grid = document.getElementById('wishes-grid');
+      grid.innerHTML = wishes.map(w => `
+        <article class="glass-card flex flex-col justify-between rounded-2xl p-5 transition hover:border-amber-400/40">
+          <p class="text-sm leading-relaxed text-slate-200">"${w.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}"</p>
+          <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-amber-300">
+            <span class="font-semibold">${(w.name || 'Misafir').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+            <span>2027</span>
+          </div>
+        </article>
+      `).join('');
+    }
+    renderWishes();
+
+    document.getElementById('wish-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('wish-name');
+      const textInput = document.getElementById('wish-text');
+      const text = textInput.value.trim();
+      if (!text) return;
+      wishes.unshift({ id: Date.now(), name: nameInput.value.trim() || 'Misafir', text });
+      textInput.value = '';
+      renderWishes();
+      launchCelebration();
+      showToast('Dileğiniz duvara eklendi!');
+    });
+
+    // QR Code Generation
+    function getDefaultSiteUrl() {
+      try {
+        if (window.location && /^https?:/.test(window.location.protocol)) {
+          return window.location.origin + window.location.pathname + '#gorusler-alani';
+        }
+      } catch (e) {}
+      return 'https://rarecards/#gorusler-alani';
+    }
+
+    let currentQrUrl = getDefaultSiteUrl();
+    const qrInputEl = document.getElementById('qr-url-input');
+    if (qrInputEl) qrInputEl.value = currentQrUrl;
+
+    function renderQR(url) {
+      const container = document.getElementById('qr-container');
+      currentQrUrl = url || getDefaultSiteUrl();
+      if (typeof qrcode === 'function') {
+        const qr = qrcode(0, 'M');
+        qr.addData(currentQrUrl);
+        qr.make();
+        const svgStr = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+        container.innerHTML = svgStr;
+        const svgEl = container.querySelector('svg');
+        if (svgEl) {
+          svgEl.setAttribute('class', 'w-full h-full');
+          svgEl.querySelectorAll('path').forEach(p => p.setAttribute('fill', '#14213d'));
+        }
+      } else {
+        container.innerHTML = '<div class="text-xs text-slate-500">QR yüklenemedi</div>';
+      }
+    }
+    renderQR(currentQrUrl);
+
+    document.getElementById('update-qr-btn').addEventListener('click', () => {
+      const val = document.getElementById('qr-url-input').value.trim();
+      if (!val) return;
+      renderQR(val);
+      showToast('QR kod bağlantısı güncellendi!');
+    });
+
+    // Download Printable Card as PNG
+    document.getElementById('download-png-btn').addEventListener('click', () => {
+      if (typeof qrcode !== 'function') {
+        showToast('QR kütüphanesi hazır değil.');
+        return;
+      }
+      const qr = qrcode(0, 'M');
+      qr.addData(currentQrUrl);
+      qr.make();
+      const count = qr.getModuleCount();
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 1200;
+      const ctx = canvas.getContext('2d');
+
+      // Cream background & border
+      ctx.fillStyle = '#fcfaf5';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#e2d5b5';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(32, 32, canvas.width - 64, canvas.height - 64);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, 52, canvas.width - 104, canvas.height - 104);
+
+      // 2027 ornament
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 26px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('—  2027  —', canvas.width / 2, 160);
+
+      // Title
+      ctx.fillStyle = '#14213d';
+      ctx.font = 'bold 76px Georgia, serif';
+      ctx.fillText('Sevdiniz mi?', canvas.width / 2, 270);
+
+      // Subtitle (wrapped)
+      ctx.fillStyle = '#1f2937';
+      ctx.font = '32px Inter, sans-serif';
+      ctx.fillText('Aşağıdaki QR kodu okutarak', canvas.width / 2, 355);
+      ctx.fillText('görüşlerinizi bize iletebilirsiniz.', canvas.width / 2, 405);
+
+      // QR Box
+      const boxSize = 440;
+      const boxX = (canvas.width - boxSize) / 2;
+      const boxY = 475;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(boxX, boxY, boxSize, boxSize);
+      ctx.strokeStyle = '#14213d';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(boxX, boxY, boxSize, boxSize);
+
+      // Draw QR modules
+      const pad = 36;
+      const qrSize = boxSize - pad * 2;
+      const cell = qrSize / count;
+      ctx.fillStyle = '#14213d';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              Math.floor(boxX + pad + c * cell),
+              Math.floor(boxY + pad + r * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+
+      // Signature
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'italic bold 40px Georgia, serif';
+      ctx.fillText('— Rare Cards', canvas.width / 2, 1030);
+
+      const link = document.createElement('a');
+      link.download = 'rare-cards-2027-qr-karti.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('PNG kart indirildi!');
+    });
+
+    document.getElementById('print-card-btn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Quick Feedback Form
+    let selectedRating = 5;
+    const starBtns = document.querySelectorAll('.star-btn');
+    starBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedRating = Number(btn.dataset.star);
+        document.getElementById('rating-label').textContent = `${selectedRating} / 5`;
+        starBtns.forEach(b => {
+          const val = Number(b.dataset.star);
+          const svg = b.querySelector('svg');
+          if (svg) {
+            if (val <= selectedRating) {
+              svg.classList.add('fill-amber-400');
+            } else {
+              svg.classList.remove('fill-amber-400');
+            }
+          }
+        });
+      });
+    });
+
+    const feedbacks = [];
+    document.getElementById('feedback-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('feedback-text');
+      const msg = input.value.trim();
+      if (!msg) return;
+      feedbacks.unshift({ rating: selectedRating, msg });
+      input.value = '';
+      document.getElementById('feedback-list').innerHTML = feedbacks.slice(0, 3).map(f => `
+        <div class="rounded-lg bg-white/5 px-3 py-2">
+          <span class="font-semibold text-amber-300">${'★'.repeat(f.rating)}</span>
+          <span class="ml-2">${f.msg.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+        </div>
+      `).join('');
+      showToast('Görüşünüz için teşekkürler!');
+    });
+
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+    // Initial gentle firework
+    setTimeout(() => spawnFirework(fwCanvas.width * 0.5, fwCanvas.height * 0.25), 500);
+  </script>
+</body>
+</html>
